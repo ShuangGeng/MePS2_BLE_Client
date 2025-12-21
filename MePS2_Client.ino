@@ -3,7 +3,7 @@
 
 // 引脚配置
 #ifdef LABPLUS_MPYTHON
-const int DS = 7, PL = 5, CP = 6;
+const int DS = P9, PL = P6, CP = P7;
 const int JOYSTICK_RX = P2, JOYSTICK_RY = P5, JOYSTICK_LX = P3, JOYSTICK_LY = P4;
 #else
 const int DS = 9, PL = 6, CP = 7;
