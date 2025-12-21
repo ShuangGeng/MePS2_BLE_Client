@@ -44,7 +44,7 @@ public:
      * @param pl 并入串出控制引脚 (74HC165 PL) [cite: 16-17]
      * @param cp 时钟引脚 (74HC165 CP) [cite: 16-17]
      */
-    MePS2_BLE_Client(int ds, int pl, int cp);
+    MePS2_BLE_Client(int ds, int pl, int cp, int joystick_rx, int joystick_ry, int joystick_lx, int joystick_ly);
 
     /** 初始化蓝牙和引脚模式 [cite: 49-52] */
     void begin(const char *deviceName = "esp32s3");
@@ -61,7 +61,7 @@ public:
 
 private:
     // 硬件引脚
-    int _dspin, _plpin, _cppin;
+    int _dspin, _plpin, _cppin, _joystick_rx, _joystick_ry, _joystick_lx, _joystick_ly;
 
     // 状态标志
     bool _connected = false;

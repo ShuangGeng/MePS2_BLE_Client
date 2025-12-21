@@ -35,7 +35,7 @@ static MyScanCallbacks scanCB;
 
 // --- 类成员方法 ---
 
-MePS2_BLE_Client::MePS2_BLE_Client(int ds, int pl, int cp) : _dspin(ds), _plpin(pl), _cppin(cp) {}
+MePS2_BLE_Client::MePS2_BLE_Client(int ds, int pl, int cp, int joystick_rx, int joystick_ry, int joystick_lx, int joystick_ly) : _dspin(ds), _plpin(pl), _cppin(cp) , _joystick_rx(joystick_rx), _joystick_ry(joystick_ry), _joystick_lx(joystick_lx), _joystick_ly(joystick_ly){}
 
 void MePS2_BLE_Client::begin(const char *deviceName)
 {
@@ -110,10 +110,10 @@ void MePS2_BLE_Client::pkgBuffer(uint16_t value)
         
     };
 
-    _buffer[2] = mapAxis(A3, 0, 140, 255);  // LX
-    _buffer[4] = mapAxis(A4, 23, 140, 255); // LY
-    _buffer[6] = mapAxis(A2, 0, 139, 255);  // RX
-    _buffer[8] = mapAxis(A5, 20, 140, 255); // RY
+    _buffer[2] = mapAxis(_joystick_lx, 0, 140, 255); // LX
+    _buffer[4] = mapAxis(_joystick_ly, 23, 140, 255); // LY
+    _buffer[6] = mapAxis(_joystick_rx, 0, 139, 255); // RX
+    _buffer[8] = mapAxis(_joystick_ry, 20, 140, 255); // RY
 
     // 按钮映射逻辑 [cite: 71-74]
     _buffer[3] = 0;

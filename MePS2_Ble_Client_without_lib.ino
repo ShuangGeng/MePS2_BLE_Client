@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include <NimBLEDevice.h>
-
+#include <pins_arduino.h>
 struct JoystickConfig
 {
     int min;      // 物理最小值 (例如 0)
@@ -19,13 +19,14 @@ uint8_t buffer[10];
 const int dspin = 7; // 串行数据输入
 const int plpin = 5; // 并入串出控制端,pl为低电平时，数据从D0-D1 读入寄存器，高电平时，每个时钟脉冲上升沿读取数据
 const int cppin = 6; // 时钟
+const int JOYSTICK_RX = A2, JOYSTICK_RY = A5, JOYSTICK_LX = A3, JOYSTICK_LY = A4;
+
 #else
 const int dspin = 9; // 串行数据输入
 const int plpin = 6; // 并入串出控制端,pl为低电平时，数据从D0-D1 读入寄存器，高电平时，每个时钟脉冲上升沿读取数据
 const int cppin = 7; // 时钟
+const int JOYSTICK_RX = P2, JOYSTICK_RY = P5, JOYSTICK_LX = P3, JOYSTICK_LY = P4;
 #endif
-
-const int JOYSTICK_RX = A2, JOYSTICK_RY = A5, JOYSTICK_LX = A3, JOYSTICK_LY = A4;
 const int ledPin = 12; // 指示灯
 enum
 {
