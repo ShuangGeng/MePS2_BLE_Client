@@ -1,11 +1,10 @@
 #include "MePS2_BLE_Client.h"
 
-// 静态成员初始化 [cite: 19]
+
 const NimBLEAdvertisedDevice *MePS2_BLE_Client::advDevice = nullptr;
 bool MePS2_BLE_Client::doConnect = false;
 
-// 辅助限幅宏 [cite: 1]
-#define CLAMP(val, min, max) ((val) < (min) ? (min) : ((val) > (max) ? (max) : (val)))
+
 
 // --- BLE 回调类定义 ---
 class MyClientCallbacks : public NimBLEClientCallbacks
@@ -57,22 +56,21 @@ void MePS2_BLE_Client::begin(const char *deviceName)
     Serial.printf("Scanning for peripherals\n");
 }
 
-float MePS2_BLE_Client::processAxis(int raw_val, JoystickConfig config)
+float MePS2_BLE_Client::calibration(int val, JoystickConfig config)
 {
-    raw_val = CLAMP(raw_val, config.raw_min, config.raw_max); // [cite: 4]
-    int offset = raw_val - config.raw_mid;                    // [cite: 5]
-    if (abs(offset) <= config.deadzone)
-        return 0.0f; // [cite: 6]
-
-    if (offset > 0)
+    val = constrain(val, config.min, config.max); // 限幅
+    int offset = val - config.mid;                // 计算偏移量
+    if (abs(offset) <= config.deadzone)           // 死区处理
+        return 128;
+    if (offset > 0) // 正向处理
     {
-        int range = (config.raw_max - config.raw_mid) - config.deadzone;
-        return (range <= 0) ? 0.0f : (float)(offset - config.deadzone) / range; // [cite: 11]
+        int range = (config.max - config.mid) - config.deadzone;                    // 有效范围
+        return 128 + (uint8_t)((float)(offset - config.deadzone) / range * 127.0f); // 映射到128-255
     }
     else
     {
-        int range = (config.raw_mid - config.raw_min) - config.deadzone;
-        return (range <= 0) ? 0.0f : -1.0f * ((float)(abs(offset) - config.deadzone) / range); // [cite: 14]
+        int range = (config.mid - config.min) - config.deadzone;
+        return 127 - (uint8_t)((float)(abs(offset) - config.deadzone) / range * 127.0f); // 映射到0-127
     }
 }
 
@@ -105,11 +103,11 @@ void MePS2_BLE_Client::pkgBuffer(uint16_t value)
     // 映射四个通道 (LX:A3, LY:A4, RX:A2, RY:A5) [cite: 17, 64-69]
     auto mapAxis = [&](int pin, int min, int mid, int max)
     {
-        cfg.raw_min = min;
-        cfg.raw_mid = mid;
-        cfg.raw_max = max;
-        float r = processAxis(analogRead(pin), cfg);
-        return (uint8_t)map(r * 100, -100, 100, 0, 255);
+        cfg.min = min;
+        cfg.mid = mid;
+        cfg.max = max;
+        return calibration(analogRead(pin), cfg);
+        
     };
 
     _buffer[2] = mapAxis(A3, 0, 140, 255);  // LX

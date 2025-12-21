@@ -7,9 +7,9 @@
 /** 摇杆物理参数配置结构体 [cite: 1-3] */
 struct JoystickConfig
 {
-    int raw_min;  // 物理最小值
-    int raw_mid;  // 物理中位值
-    int raw_max;  // 物理最大值
+    int min;      // 物理最小值
+    int mid;      // 物理中位值
+    int max;      // 物理最大值
     int deadzone; // 死区范围
 };
 
@@ -73,7 +73,7 @@ private:
     // 内部逻辑方法
     uint16_t read165();                                    // 读取移位寄存器 [cite: 60-62]
     void pkgBuffer(uint16_t btnValue);                     // 组装数据包 [cite: 63-75]
-    float processAxis(int raw_val, JoystickConfig config); // 线性映射与死区处理 [cite: 4-15]
+    float calibration(int val, JoystickConfig config); // 线性映射与死区处理 [cite: 4-15]
     bool connectToServer();                                // 执行 BLE 连接逻辑 [cite: 32-48]
 };
 
